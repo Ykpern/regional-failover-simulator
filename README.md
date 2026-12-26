@@ -8,20 +8,29 @@ Failover describes what happens when the preferred destination is no longer heal
 
 The region router selects a healthy candidate with the smallest configured latency. The independent recovery timeline tracks selection changes and opens an outage when every region is down, closing the interval when a region recovers.
 
+### Region selection and outage recovery
+
+The recovery timeline opens an outage if every candidate is unavailable, tracks changes and closes the interval when a healthy region returns.
+
 ```mermaid
 flowchart TD
-    A["Region health and latency events"]
-    B["Choose healthy lowest-latency route"]
-    C["Track recovery intervals"]
-    D["Availability and downtime report"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Initial region inventory"] --> B["Apply next time-ordered health update"]
+    B --> C{"Healthy region exists?"}
+    C -->|Yes| D["Select lowest-latency healthy region"]
+    D --> E{"Outage currently open?"}
+    E -->|Yes| F["Close outage and calculate duration"]
+    E -->|No| G["Keep service available"]
+    C -->|No| H{"Outage already open?"}
+    H -->|No| I["Set outage start"]
+    H -->|Yes| J["Preserve outage start"]
+    F --> K["Record selection and change flag"]
+    G --> K
+    I --> K
+    J --> K
+    K --> L{"More events?"}
+    L -->|Yes| B
+    L -->|No| M["Return downtime intervals and open outage"]
 ```
-
-The two branches use the same input. `recovery_timeline.py` contributes its own findings to the report assembled by `failover_report.py`, so the results can be inspected side by side.
 
 ## Getting started
 
