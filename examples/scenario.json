@@ -1,0 +1,31 @@
+{
+  "regions": [
+    {
+      "name": "a",
+      "healthy": true,
+      "latency": 20
+    },
+    {
+      "name": "b",
+      "healthy": true,
+      "latency": 40
+    }
+  ],
+  "events": [
+    {
+      "time": 1,
+      "region": "a",
+      "healthy": false
+    },
+    {
+      "time": 2,
+      "region": "b",
+      "healthy": false
+    },
+    {
+      "time": 3,
+      "region": "a",
+      "healthy": true
+    }
+  ]
+}
